@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlackGold NCI — Natural Capital Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090b;
+    --surface: #111114;
+    --surface-2: #18181b;
+    --surface-3: #222226;
+    --border: #27272a;
+    --border-active: #3f3f46;
+    --text: #fafafa;
+    --text-2: #a1a1aa;
+    --text-3: #71717a;
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.08);
+    --green-glow: rgba(34,197,94,0.15);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.08);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245,158,11,0.08);
+    --blue: #3b82f6;
+    --blue-dim: rgba(59,130,246,0.08);
+    --purple: #a78bfa;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ---- TOP BAR ---- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 56px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9,9,11,0.85);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { display:flex; align-items:center; gap:16px; }
+  .logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .logo em { color: var(--green); font-style:italic; }
+  .topbar-badge {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--green);
+    background: var(--green-dim);
+    border: 1px solid rgba(34,197,94,0.2);
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+  .topbar-right { display:flex; align-items:center; gap:12px; }
+  .topbar-link {
+    font-size: 13px;
+    color: var(--text-2);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .topbar-link:hover { color:var(--text); background:var(--surface-2); }
+
+  /* ---- HERO / SEARCH ---- */
+  .hero {
+    padding: 64px 32px 48px;
+    text-align: center;
+    position: relative;
+  }
+  .hero::before {
+    content:'';
+    position:absolute;
+    top:0; left:50%;
+    transform:translateX(-50%);
+    width:600px; height:300px;
+    background: radial-gradient(ellipse, rgba(34,197,94,0.06) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 48px;
+    font-weight: 400;
+    letter-spacing: -1.5px;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    animation: fadeUp 0.6s ease;
+  }
+  .hero h1 strong { font-weight: 400; color: var(--green); font-style:italic; }
+  .hero p {
+    font-size: 16px;
+    color: var(--text-2);
+    max-width: 540px;
+    margin: 0 auto 36px;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+
+  .search-wrap {
+    max-width: 580px;
+    margin: 0 auto;
+    position: relative;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+  .search-input {
+    width: 100%;
+    font-family: 'Geist Mono', monospace;
+    font-size: 14px;
+    padding: 16px 140px 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px var(--green-glow);
+  }
+  .search-input::placeholder { color: var(--text-3); }
+  .search-btn {
+    position: absolute;
+    right: 6px; top: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 20px;
+    background: var(--green);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .search-btn:hover { background: #16a34a; transform:translateY(-1px); }
+  .search-btn:active { transform:translateY(0); }
+
+  .search-hints {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .hint-tag {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--text-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .hint-tag:hover { border-color:var(--border-active); color:var(--text-2); }
+
+  /* ---- RESULTS CONTAINER ---- */
+  .results {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+    display: none;
+  }
+  .results.visible { display:block; animation: fadeUp 0.5s ease; }
+
+  /* ---- SITE HEADER ---- */
+  .site-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 32px 0 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .site-header h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -0.5px;
+  }
+  .site-header .site-meta {
+    display: flex;
+    gap: 24px;
+    margin-top: 6px;
+  }
+  .site-header .meta-item {
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .site-header .meta-item strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* Risk badge */
+  .risk-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .risk-badge.high {
+    background: var(--red-dim);
+    border: 1px solid rgba(239,68,68,0.25);
+    color: var(--red);
+  }
+  .risk-badge.medium {
+    background: var(--amber-dim);
+    border: 1px solid rgba(245,158,11,0.25);
+    color: var(--amber);
+  }
+  .risk-badge.low {
+    background: var(--green-dim);
+    border: 1px solid rgba(34,197,94,0.25);
+    color: var(--green);
+  }
+  .risk-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 2s infinite;
+  }
+
+  /* ---- GRID LAYOUT ---- */
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:16px; }
+  .grid-4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:16px; margin-bottom:16px; }
+  .span-2 { grid-column: span 2; }
+
+  /* ---- CARDS ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border-active); }
+  .card-label {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-3);
+    margin-bottom: 8px;
+  }
+  .card-value {
+    font-family: 'Instrument Serif', serif;
+    font-size: 32px;
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+  .card-detail {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .card-value.green { color: var(--green); }
+  .card-value.red { color: var(--red); }
+  .card-value.amber { color: var(--amber); }
+  .card-value.blue { color: var(--blue); }
+
+  /* ---- SECTION TITLES ---- */
+  .section-title {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-3);
+    margin: 36px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--border);
+  }
+
+  /* ---- SATELLITE PANEL ---- */
+  .sat-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .sat-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sat-header h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .sat-tabs { display:flex; gap:4px; }
+  .sat-tab {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text-3);
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    background: none;
+  }
+  .sat-tab:hover { color:var(--text-2); }
+  .sat-tab.active { background:var(--surface-3); color:var(--text); border-color:var(--border); }
+  .sat-body {
+    padding: 20px;
+    min-height: 320px;
+    position: relative;
+    display: flex;
+    gap: 20px;
+  }
+  .sat-map {
+    flex: 1;
+    min-height: 300px;
+    background: var(--surface-2);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  /* Simulated satellite view */
+  .sat-map-canvas {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top:0; left:0;
+  }
+
+  .sat-legend {
+    width: 220px;
+    flex-shrink: 0;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .legend-item:last-child { border:none; }
+  .legend-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .legend-label { color: var(--text-2); flex:1; }
+  .legend-pct {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* ---- CONFIDENCE METER ---- */
+  .confidence-wrap { margin: 20px 0; }
+  .conf-bar-outer {
+    height: 6px;
+    background: var(--surface-3);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+  }
+  .conf-bar-inner {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
+    width: 0;
+  }
+  .conf-bar-inner.high { background: linear-gradient(90deg, #16a34a, #22c55e); }
+  .conf-bar-inner.medium { background: linear-gradient(90deg, #d97706, #f59e0b); }
+  .conf-bar-inner.low { background: linear-gradient(90deg, #dc2626, #ef4444); }
+  .conf-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    color: var(--text-3);
+  }
+
+  /* ---- DATA ROWS ---- */
+  .data-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .data-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .data-row:last-child { border:none; }
+  .dr-left { display:flex; flex-direction:column; gap:2px; }
+  .dr-key { color:var(--text); font-weight:500; }
+  .dr-source {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    color: var(--text-3);
+    letter-spacing: 0.3px;
+  }
+  .dr-val {
+    font-family: 'Geist Mono', monospace;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .tag-free {
+    font-family: 'Geist Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: var(--green-dim);
+    color: var(--green);
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-left: 8px;
+  }
+
+  /* ---- COST COMPARISON ---- */
+  .compare-bar-wrap { padding: 8px 0; }
+  .compare-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .compare-label {
+    width: 140px;
+    font-size: 12px;
+    color: var(--text-2);
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .compare-track {
+    flex: 1;
+    height: 28px;
+    background: var(--surface-2);
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .compare-fill {
+    height: 100%;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--bg);
+    transition: width 1s cubic-bezier(0.16,1,0.3,1);
+    width: 0;
+  }
+
+  /* ---- VERDICT ---- */
+  .verdict-box {
+    background: linear-gradient(135deg, rgba(34,197,94,0.06) 0%, rgba(34,197,94,0.02) 100%);
+    border: 1px solid rgba(34,197,94,0.2);
+    border-radius: 12px;
+    padding: 28px;
+    margin-top: 32px;
+  }
+  .verdict-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .verdict-text {
+    font-size: 14px;
+    color: var(--text-2);
+    line-height: 1.7;
+    max-width: 700px;
+  }
+  .verdict-text strong { color:var(--text); }
+
+  /* ---- BOTTOM CTA ---- */
+  .bottom-cta {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .btn-primary {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 24px;
+    background: var(--green);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary:hover { background:#16a34a; }
+  .btn-secondary {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 24px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { border-color:var(--border-active); }
+
+  /* ---- PIPELINE STEPS ---- */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 32px;
+    padding: 16px 0;
+  }
+  .pipe-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-3);
+    position: relative;
+    transition: all 0.3s;
+  }
+  .pipe-step.done { color: var(--green); }
+  .pipe-step.active { color: var(--text); background: var(--surface-2); border: 1px solid var(--border); }
+  .pipe-step .pipe-num {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+  }
+  .pipe-step.done .pipe-num { background:var(--green-dim); border-color:rgba(34,197,94,0.3); color:var(--green); }
+  .pipe-step.active .pipe-num { background:var(--green); color:var(--bg); border-color:var(--green); }
+  .pipe-connector {
+    width: 32px;
+    height: 1px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+  .pipe-step.done ~ .pipe-connector { background: rgba(34,197,94,0.3); }
+
+  /* ---- METHODOLOGY BADGE ---- */
+  .method-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--purple);
+    background: rgba(167,139,250,0.08);
+    border: 1px solid rgba(167,139,250,0.2);
+    padding: 4px 10px;
+    border-radius: 5px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ---- ANIMATIONS ---- */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity:1; }
+    50% { opacity:0.4; }
+  }
+  @keyframes scan {
+    0% { top: 0; }
+    100% { top: 100%; }
+  }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width:768px) {
+    .hero h1 { font-size:32px; }
+    .grid-3, .grid-4 { grid-template-columns:1fr 1fr; }
+    .sat-body { flex-direction:column; }
+    .sat-legend { width:100%; }
+    .pipeline { flex-wrap:wrap; }
+    .site-header { flex-direction:column; gap:16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">Black<em>Gold</em></div>
+    <span class="topbar-badge">Natural Capital Intelligence</span>
+  </div>
+  <div class="topbar-right">
+    <a class="topbar-link" href="#" id="link-how">How it works</a>
+    <a class="topbar-link" href="#" id="link-about">About</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero" id="hero-section">
+  <h1>Know your BNG cost<br><strong>before you commit</strong></h1>
+  <p>ML-powered satellite analysis identifies Open Mosaic Habitat on brownfield sites, so developers can price biodiversity risk before acquisition — not after planning submission.</p>
+  <div class="search-wrap">
+    <input class="search-input" type="text" id="site-input" placeholder="Enter site address or postcode..." value="Former Railway Sidings, Lyndhurst Way, SE15">
+    <button class="search-btn" id="scan-btn">Scan Site</button>
+  </div>
+  <div class="search-hints">
+    <span class="hint-tag" onclick="loadExample('se15')">SE15 — Railway Sidings</span>
+    <span class="hint-tag" onclick="loadExample('bs5')">BS5 — Engine Shed</span>
+    <span class="hint-tag" onclick="loadExample('b11')">B11 — Moseley Yard</span>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="results">
+
+  <!-- Site Header -->
+  <div class="site-header">
+    <div>
+      <h2 id="result-title">Former Railway Sidings, Lyndhurst Way</h2>
+      <div class="site-meta">
+        <div class="meta-item"><strong>SE15 5AH</strong> · Southwark</div>
+        <div class="meta-item"><strong>0.82 ha</strong> · Brownfield Register #SWK-2024-0847</div>
+        <div class="meta-item"><strong>Former use:</strong> Rail infrastructure</div>
+      </div>
+    </div>
+    <div class="risk-badge high" id="risk-badge">
+      <div class="risk-dot"></div>
+      HIGH BNG RISK
+    </div>
+  </div>
+
+  <!-- Pipeline -->
+  <div class="pipeline">
+    <div class="pipe-step done"><span class="pipe-num">1</span>Site ID</div>
+    <div class="pipe-connector"></div>
+    <div class="pipe-step done"><span class="pipe-num">2</span>Satellite Scan</div>
+    <div class="pipe-connector"></div>
+    <div class="pipe-step done"><span class="pipe-num">3</span>OMH Classification</div>
+    <div class="pipe-connector"></div>
+    <div class="pipe-step active"><span class="pipe-num">4</span>BNG Cost Model</div>
+    <div class="pipe-connector"></div>
+    <div class="pipe-step"><span class="pipe-num">5</span>Market Match</div>
+  </div>
+
+  <!-- SECTION: Satellite Analysis -->
+  <div class="section-title">Satellite Analysis</div>
+
+  <div class="sat-panel">
+    <div class="sat-header">
+      <h3>Land Cover Classification <span class="method-badge">ML Model v2.1</span></h3>
+      <div class="sat-tabs">
+        <button class="sat-tab active" onclick="switchView('rgb')">RGB</button>
+        <button class="sat-tab" onclick="switchView('ndvi')">NDVI</button>
+        <button class="sat-tab" onclick="switchView('class')">Classification</button>
+      </div>
+    </div>
+    <div class="sat-body">
+      <div class="sat-map">
+        <canvas id="sat-canvas" class="sat-map-canvas"></canvas>
+        <!-- Scanning line overlay -->
+        <div id="scan-line" style="position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent);top:0;opacity:0;transition:opacity 0.3s;"></div>
+      </div>
+      <div class="sat-legend">
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:12px;font-family:'Geist Mono',monospace;text-transform:uppercase;letter-spacing:1px;">Land Cover</div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#4ade80;"></div>
+          <div class="legend-label">Early successional vegetation</div>
+          <div class="legend-pct">34%</div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#a3a3a3;"></div>
+          <div class="legend-label">Bare substrate / rubble</div>
+          <div class="legend-pct">22%</div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#16a34a;"></div>
+          <div class="legend-label">Scrub / ruderal herbs</div>
+          <div class="legend-pct">18%</div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#65a30d;"></div>
+          <div class="legend-label">Moss / lichen patches</div>
+          <div class="legend-pct">11%</div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#44403c;"></div>
+          <div class="legend-label">Hard standing / built</div>
+          <div class="legend-pct">15%</div>
+        </div>
+
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+          <div style="font-size:12px;color:var(--text-3);margin-bottom:8px;font-family:'Geist Mono',monospace;text-transform:uppercase;letter-spacing:1px;">Model Confidence</div>
+          <div class="confidence-wrap">
+            <div class="conf-bar-outer">
+              <div class="conf-bar-inner high" id="conf-bar" style="width:0"></div>
+            </div>
+            <div class="conf-labels">
+              <span>0%</span>
+              <span id="conf-pct" style="color:var(--green);font-weight:600;">87%</span>
+              <span>100%</span>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:4px;">Trained on 2,400 verified OMH survey sites</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: OMH Criteria -->
+  <div class="section-title">OMH Criteria Assessment</div>
+
+  <div class="data-table">
+    <div class="data-row">
+      <div class="dr-left">
+        <div class="dr-key">1. Minimum area ≥ 0.25 ha</div>
+        <div class="dr-source">Brownfield Register — council published</div>
+      </div>
+      <div class="dr-val" style="color:var(--green);">✓ 0.82 ha<span class="tag-free">OGL</span></div>
+    </div>
+    <div class="data-row">
+      <div class="dr-left">
+        <div class="dr-key">2. Evidence of previous soil disturbance</div>
+        <div class="dr-source">Historic aerial imagery — Google Earth</div>
+      </div>
+      <div class="dr-val" style="color:var(--green);">✓ Rail use until 2003</div>
+    </div>
+    <div class="data-row">
+      <div class="dr-left">
+        <div class="dr-key">3. Early successional communities present</div>
+        <div class="dr-source">ML classification — Sentinel-2 multispectral</div>
+      </div>
+      <div class="dr-val" style="color:var(--green);">✓ 34% cover detected<span class="method-badge" style="margin-left:8px;">ML</span></div>
+    </div>
+    <div class="data-row">
+      <div class="dr-left">
+        <div class="dr-key">4. Patches of bare substrate or pools</div>
+        <div class="dr-source">ML classification — Sentinel-2 + LiDAR</div>
+      </div>
+      <div class="dr-val" style="color:var(--green);">✓ 22% bare ground<span class="method-badge" style="margin-left:8px;">ML</span></div>
+    </div>
+    <div class="data-row">
+      <div class="dr-left">
+        <div class="dr-key">5. Spatial mosaic pattern within small area</div>
+        <div class="dr-source">Patch diversity index — derived metric</div>
+      </div>
+      <div class="dr-val" style="color:var(--green);">✓ Shannon H′ = 1.42</div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:12px;margin:8px 0 0;">
+    <div style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--text-3);">OMH CRITERIA MET: 5/5</div>
+    <div style="font-family:'Instrument Serif',serif;font-size:20px;color:var(--red);">→ High distinctiveness habitat</div>
+  </div>
+
+  <!-- SECTION: Financial Exposure -->
+  <div class="section-title">Financial Exposure</div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-label">Estimated biodiversity units</div>
+      <div class="card-value green">~4.9</div>
+      <div class="card-detail">0.82ha × 6 units/ha (OMH high distinctiveness)</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Statutory credit cost</div>
+      <div class="card-value red">£470,400</div>
+      <div class="card-detail">4.9 units × 2 credits/unit × £48,000/credit</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Market unit cost (if available)</div>
+      <div class="card-value amber">£196,000–£490,000</div>
+      <div class="card-detail">4.9 units × £40k–£100k (OMH off-site rate)</div>
+    </div>
+  </div>
+
+  <!-- Cost comparison bars -->
+  <div class="card span-2" style="margin-bottom:16px;">
+    <div class="card-label" style="margin-bottom:16px;">Cost comparison: what this site costs you</div>
+    <div class="compare-bar-wrap">
+      <div class="compare-row">
+        <div class="compare-label">Statutory credits<br><span style="color:var(--text-3);font-size:10px;">(last resort)</span></div>
+        <div class="compare-track">
+          <div class="compare-fill" id="bar-credits" style="background:var(--red);">£470,400</div>
+        </div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-label">Off-site market units<br><span style="color:var(--text-3);font-size:10px;">(if available)</span></div>
+        <div class="compare-track">
+          <div class="compare-fill" id="bar-market" style="background:var(--amber);">£196k–£490k</div>
+        </div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-label">On-site mitigation<br><span style="color:var(--text-3);font-size:10px;">(ecological design)</span></div>
+        <div class="compare-track">
+          <div class="compare-fill" id="bar-onsite" style="background:var(--green);">£100k–£150k</div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--text-3);margin-top:8px;">Knowing OMH risk before acquisition lets you budget the cheapest route — not the emergency one.</div>
+  </div>
+
+  <!-- SECTION: Market Intelligence -->
+  <div class="section-title">Off-Site Unit Supply</div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+      <div>
+        <div class="card-label">OMH unit availability within search radius</div>
+        <div style="font-family:'Instrument Serif',serif;font-size:24px;color:var(--red);margin-top:4px;">Critical shortage</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--text-3);">Search radius</div>
+        <div style="font-family:'Geist Mono',monospace;font-size:14px;color:var(--text);font-weight:600;">25km</div>
+      </div>
+    </div>
+
+    <div class="data-table" style="margin:0;border:1px solid var(--border);">
+      <div class="data-row">
+        <div class="dr-left">
+          <div class="dr-key">Registered habitat banks (OMH type)</div>
+          <div class="dr-source">Natural England — Gain Site Register</div>
+        </div>
+        <div class="dr-val" style="color:var(--red);">0 within 10km</div>
+      </div>
+      <div class="data-row">
+        <div class="dr-left">
+          <div class="dr-key">Registered habitat banks (OMH type)</div>
+          <div class="dr-source">Natural England — Gain Site Register</div>
+        </div>
+        <div class="dr-val" style="color:var(--amber);">2 within 25km</div>
+      </div>
+      <div class="data-row">
+        <div class="dr-left">
+          <div class="dr-key">Units available from matched banks</div>
+          <div class="dr-source">BlackGold NCI supply mapping</div>
+        </div>
+        <div class="dr-val" style="color:var(--amber);">~3.1 units</div>
+      </div>
+      <div class="data-row">
+        <div class="dr-left">
+          <div class="dr-key">Your unit shortfall</div>
+        </div>
+        <div class="dr-val" style="color:var(--red);">−1.8 units (gap)</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-3);margin-top:12px;padding:12px 16px;background:var(--red-dim);border-radius:8px;border:1px solid rgba(239,68,68,0.15);">
+      <strong style="color:var(--red);">Spatial multiplier warning:</strong> Units beyond 10km incur a distance cost multiplier under the Biodiversity Metric. The 2 banks at 15–25km will cost 10–25% more per unit.
+    </div>
+  </div>
+
+  <!-- SECTION: Recommendation -->
+  <div class="verdict-box">
+    <div class="verdict-title">What this means for your project</div>
+    <div class="verdict-text">
+      This site meets <strong>all five OMH criteria</strong> with 87% model confidence. A developer building here faces up to <strong>£470,400 in statutory credits</strong> if they can't source off-site OMH units — and there are currently <strong>almost none available</strong> in this part of London.
+      <br><br>
+      Without this intelligence, you discover the OMH classification <strong>after submitting your planning application</strong> — when the ecological survey comes back. By then you've committed the land acquisition cost and your only option is expensive credits.
+      <br><br>
+      With BlackGold NCI, you know this <strong>before you bid on the site</strong>. You can factor £196k–£470k into your feasibility model, negotiate the land price down, or choose a different site entirely.
+    </div>
+    <div class="bottom-cta">
+      <button class="btn-primary">Download Full Report (PDF)</button>
+      <button class="btn-secondary">Request Ground-Truth Survey</button>
+      <button class="btn-secondary">Find Alternative Sites</button>
+    </div>
+  </div>
+
+  <!-- Footnotes -->
+  <div style="margin-top:32px;padding-top:24px;border-top:1px solid var(--border);">
+    <div style="font-family:'Geist Mono',monospace;font-size:10px;color:var(--text-3);line-height:1.8;max-width:700px;">
+      Data sources: Brownfield Land Register (Southwark Council, OGL), Sentinel-2 multispectral imagery (ESA Copernicus, free), EA LiDAR (OGL), UKCEH Land Cover Map, Natural England Gain Site Register. ML classification model trained on 2,400 verified OMH survey sites across England. Statutory credit pricing per DEFRA schedule (2025). This report is an indicative screening — not a substitute for a full ecological survey under BS 42020.
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- SATELLITE CANVAS RENDERING ----
+function drawSatelliteView(mode) {
+  const canvas = document.getElementById('sat-canvas');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * 2;
+  canvas.height = rect.height * 2;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = rect.height + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  const w = rect.width, h = rect.height;
+
+  // Seed-based random for consistency
+  let seed = 42;
+  function rand() { seed=(seed*16807)%2147483647; return(seed-1)/2147483646; }
+
+  if (mode === 'rgb') {
+    // Dark aerial-style view
+    ctx.fillStyle = '#1a2318';
+    ctx.fillRect(0, 0, w, h);
+    // Patches of vegetation
+    for (let i = 0; i < 800; i++) {
+      const x = rand() * w, y = rand() * h;
+      const r = rand() * 12 + 2;
+      const g = Math.floor(rand() * 40 + 30);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgb(${g-10},${g+20},${g-15})`;
+      ctx.fill();
+    }
+    // Bare patches (lighter)
+    for (let i = 0; i < 200; i++) {
+      const x = rand() * w * 0.6 + w * 0.2;
+      const y = rand() * h * 0.5 + h * 0.25;
+      const r = rand() * 8 + 3;
+      const v = Math.floor(rand() * 30 + 90);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgb(${v},${v-5},${v-10})`;
+      ctx.fill();
+    }
+    // Built edges
+    ctx.fillStyle = 'rgba(50,50,55,0.7)';
+    ctx.fillRect(0, 0, w * 0.08, h);
+    ctx.fillRect(w * 0.92, 0, w * 0.08, h);
+    // Rail lines
+    ctx.strokeStyle = 'rgba(80,75,70,0.6)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.15);
+    ctx.lineTo(w, h * 0.12);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.18);
+    ctx.lineTo(w, h * 0.15);
+    ctx.stroke();
+
+  } else if (mode === 'ndvi') {
+    // NDVI heatmap
+    ctx.fillStyle = '#0a0a12';
+    ctx.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 3) {
+      for (let y = 0; y < h; y += 3) {
+        const nx = x / w, ny = y / h;
+        const dist = Math.sqrt((nx - 0.5) ** 2 + (ny - 0.5) ** 2);
+        let ndvi = 0.3 + rand() * 0.5 - dist * 0.6;
+        ndvi = Math.max(0, Math.min(1, ndvi + (rand() - 0.5) * 0.2));
+        const r = ndvi < 0.3 ? 180 : ndvi < 0.5 ? 200 : 30;
+        const g = ndvi < 0.3 ? 40 : ndvi < 0.5 ? 180 : Math.floor(100 + ndvi * 155);
+        const b = ndvi < 0.3 ? 20 : 30;
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillRect(x, y, 3, 3);
+      }
+    }
+
+  } else if (mode === 'class') {
+    // Classification map
+    const colors = {
+      veg: '#4ade80',
+      bare: '#a3a3a3',
+      scrub: '#16a34a',
+      moss: '#65a30d',
+      built: '#44403c'
+    };
+    ctx.fillStyle = colors.built;
+    ctx.fillRect(0, 0, w, h);
+    seed = 42;
+    // Voronoi-ish classification patches
+    const points = [];
+    for (let i = 0; i < 60; i++) {
+      const types = ['veg','veg','veg','bare','bare','scrub','scrub','moss','built'];
+      points.push({
+        x: rand() * w, y: rand() * h,
+        type: types[Math.floor(rand() * types.length)],
+        r: rand() * 40 + 20
+      });
+    }
+    points.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = colors[p.type];
+      ctx.globalAlpha = 0.85;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+    // Border overlay
+    ctx.strokeStyle = 'rgba(34,197,94,0.6)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(w * 0.08, h * 0.05, w * 0.84, h * 0.9);
+    ctx.setLineDash([]);
+    // Label
+    ctx.font = '600 11px "Geist Mono", monospace';
+    ctx.fillStyle = 'rgba(34,197,94,0.9)';
+    ctx.fillText('SITE BOUNDARY', w * 0.1, h * 0.03 + 11);
+  }
+}
+
+function switchView(mode) {
+  document.querySelectorAll('.sat-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  drawSatelliteView(mode);
+}
+
+// ---- SCAN ANIMATION ----
+document.getElementById('scan-btn').addEventListener('click', function() {
+  const results = document.getElementById('results');
+  const hero = document.getElementById('hero-section');
+
+  // Collapse hero
+  hero.style.transition = 'padding 0.4s ease';
+  hero.style.padding = '32px 32px 24px';
+
+  // Show results
+  setTimeout(() => {
+    results.classList.add('visible');
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Draw satellite view
+    setTimeout(() => drawSatelliteView('rgb'), 100);
+
+    // Animate confidence bar
+    setTimeout(() => {
+      document.getElementById('conf-bar').style.width = '87%';
+    }, 300);
+
+    // Animate comparison bars
+    setTimeout(() => {
+      document.getElementById('bar-credits').style.width = '100%';
+    }, 500);
+    setTimeout(() => {
+      document.getElementById('bar-market').style.width = '72%';
+    }, 700);
+    setTimeout(() => {
+      document.getElementById('bar-onsite').style.width = '32%';
+    }, 900);
+
+    // Scan line effect
+    const scanLine = document.getElementById('scan-line');
+    scanLine.style.opacity = '1';
+    scanLine.style.transition = 'top 2s linear, opacity 0.3s';
+    scanLine.style.top = '0';
+    setTimeout(() => { scanLine.style.top = '100%'; }, 50);
+    setTimeout(() => { scanLine.style.opacity = '0'; }, 2100);
+  }, 300);
+});
+
+// Handle window resize for canvas
+window.addEventListener('resize', () => {
+  if (document.getElementById('results').classList.contains('visible')) {
+    const activeTab = document.querySelector('.sat-tab.active');
+    drawSatelliteView(activeTab?.textContent.toLowerCase() || 'rgb');
+  }
+});
+
+// Example site loader
+function loadExample(code) {
+  const examples = {
+    'se15': 'Former Railway Sidings, Lyndhurst Way, SE15',
+    'bs5': 'Old Engine Shed, Silverthorne Lane, BS5',
+    'b11': 'Moseley Road Goods Yard, B11'
+  };
+  document.getElementById('site-input').value = examples[code] || '';
+}
+</script>
+</body>
+</html>
